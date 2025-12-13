@@ -31,12 +31,13 @@ const randomCaptions = [
   'Tobias mode on',
   'Aniversariante oficial',
   'Meu rei festivo',
-  'Carinha de parabéns',
+  'Carinha de parabens',
   'Pronto pra foto',
   'Olha o bolo!',
   'Tobias superstar',
   'Muito amor e lambidas'
 ];
+
 
 let candleState = {
   dragging: false,
@@ -53,10 +54,16 @@ let revealedCount = 0;
 let sceneIndex = 0;
 let confettiPieces = [];
 let initialCandlePos = { x: 0, y: 0 };
+let rafParallax = null;
 
 function setCanvasSize() {
-  confettiCanvas.width = window.innerWidth;
-  confettiCanvas.height = window.innerHeight;
+  const dpr = window.devicePixelRatio || 1;
+  confettiCanvas.width = window.innerWidth * dpr;
+  confettiCanvas.height = window.innerHeight * dpr;
+  confettiCanvas.style.width = `${window.innerWidth}px`;
+  confettiCanvas.style.height = `${window.innerHeight}px`;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.scale(dpr, dpr);
 }
 
 setCanvasSize();
@@ -65,7 +72,7 @@ window.addEventListener('resize', setCanvasSize);
 function updateSwipeHint() {
   if (revealedCount > 0) {
     swipeHint.classList.add('visible');
-    swipeHint.textContent = sceneIndex === 0 ? 'Deslize →' : '← Voltar';
+    swipeHint.textContent = sceneIndex === 0 ? 'Deslize ->' : '<- Voltar';
   } else {
     swipeHint.classList.remove('visible');
   }
@@ -91,6 +98,36 @@ function setInitialCandlePosition() {
 }
 
 setInitialCandlePosition();
+
+// Parallax / tilt for scenes
+function enableParallax(container) {
+  if (!container) return;
+  container.addEventListener('pointermove', (e) => {
+    if (rafParallax) return;
+    rafParallax = requestAnimationFrame(() => {
+      const rect = container.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const pctX = (x / rect.width - 0.5) * 2;
+      const pctY = (y / rect.height - 0.5) * 2;
+      document.documentElement.style.setProperty('--tiltX', `${pctX * 6}deg`);
+      document.documentElement.style.setProperty('--tiltY', `${-pctY * 4}deg`);
+      document.documentElement.style.setProperty('--parallaxX', `${pctX * 18}px`);
+      document.documentElement.style.setProperty('--parallaxY', `${pctY * 14}px`);
+      rafParallax = null;
+    });
+  });
+
+  container.addEventListener('pointerleave', () => {
+    document.documentElement.style.setProperty('--tiltX', '0deg');
+    document.documentElement.style.setProperty('--tiltY', '0deg');
+    document.documentElement.style.setProperty('--parallaxX', '0px');
+    document.documentElement.style.setProperty('--parallaxY', '0px');
+  });
+}
+
+enableParallax(document.querySelector('.scene-cake .scene-content'));
+enableParallax(document.querySelector('.scene-wall .scene-content'));
 
 function startCandleDrag(e) {
   e.preventDefault();

@@ -14,6 +14,11 @@
     linear-gradient(135deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.1));
   --shadow-strong: 0 18px 50px rgba(16, 24, 40, 0.15);
   --duration: 220ms;
+  --tiltX: 0deg;
+  --tiltY: 0deg;
+  --parallaxX: 0px;
+  --parallaxY: 0px;
+  --glow: rgba(255, 124, 156, 0.5);
   font-family: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
@@ -28,6 +33,18 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
+  position: relative;
+  overflow-x: hidden;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.06) 0 40%, transparent 55%);
+  mix-blend-mode: soft-light;
+  opacity: 0.5;
 }
 
 h1, h2 {
@@ -115,10 +132,33 @@ p {
   overflow: hidden;
   background: linear-gradient(160deg, #f7faff 0%, #fef7ff 65%, #fff4f1 100%);
   box-shadow: var(--shadow-strong);
+  transform-style: preserve-3d;
 }
 
 .scene-wall .scene-content {
   background: linear-gradient(180deg, #fff4e6 0%, #f9eee2 40%, #f5e5d8 100%);
+}
+
+.scene-content::before {
+  content: '';
+  position: absolute;
+  inset: -10% -10%;
+  background: radial-gradient(circle at 10% 20%, rgba(255, 141, 178, 0.24), transparent 40%),
+    radial-gradient(circle at 80% 30%, rgba(146, 205, 255, 0.28), transparent 45%),
+    radial-gradient(circle at 30% 80%, rgba(147, 231, 200, 0.25), transparent 45%);
+  filter: blur(30px);
+  transform: translate(var(--parallaxX), var(--parallaxY));
+  transition: transform 0.35s ease-out;
+  pointer-events: none;
+}
+
+.scene-content::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% -5%, rgba(255, 255, 255, 0.8), transparent 35%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0));
+  pointer-events: none;
 }
 
 .hint {
@@ -139,6 +179,37 @@ p {
   height: 100%;
   display: grid;
   place-items: center;
+  perspective: 1200px;
+  transform-style: preserve-3d;
+  z-index: 2;
+}
+
+.ambient-lights {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.orb {
+  position: absolute;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.48;
+  mix-blend-mode: screen;
+  animation: float 6s ease-in-out infinite alternate;
+}
+
+.orb.o1 { background: #ffbad4; top: 10%; left: 12%; }
+.orb.o2 { background: #a4e7cb; top: 15%; right: 16%; animation-delay: 0.4s; }
+.orb.o3 { background: #c8d9ff; bottom: 12%; left: 22%; animation-delay: 0.8s; }
+.orb.o4 { background: #ffe7aa; bottom: 8%; right: 14%; animation-delay: 1.2s; }
+
+@keyframes float {
+  from { transform: translate3d(-6px, 4px, 0) scale(0.96); }
+  to { transform: translate3d(8px, -6px, 0) scale(1.04); }
 }
 
 .cake {
@@ -147,6 +218,10 @@ p {
   height: min(330px, 60vw);
   display: grid;
   place-items: center;
+  transform-style: preserve-3d;
+  transform: rotateY(var(--tiltX)) rotateX(var(--tiltY)) translateZ(0);
+  transition: transform 0.35s ease, filter 0.35s ease;
+  filter: drop-shadow(0 20px 35px rgba(16, 24, 40, 0.25));
 }
 
 .cake-shadow {
@@ -168,6 +243,17 @@ p {
   box-shadow: inset 0 12px 0 rgba(255, 255, 255, 0.6), 0 18px 30px rgba(16, 24, 40, 0.12);
   overflow: hidden;
   z-index: 2;
+  transform: translateZ(12px);
+}
+
+.cake-body::after {
+  content: '';
+  position: absolute;
+  inset: -10% -12%;
+  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.7), transparent 30%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.35), transparent 50%);
+  opacity: 0.9;
+  pointer-events: none;
 }
 
 .cake-layer {
@@ -192,6 +278,8 @@ p {
   border-radius: 22px;
   background: linear-gradient(180deg, #fff0f7 0%, #ffd6e9 100%);
   box-shadow: inset 0 8px 0 rgba(255, 255, 255, 0.9);
+  transform-style: preserve-3d;
+  transform: translateZ(18px) rotateX(-2deg);
 }
 
 .dropzone {
@@ -234,10 +322,12 @@ p {
   bottom: 18%;
   left: 22%;
   z-index: 6;
-  transform: translate(-50%, 0);
+  transform: translate(-50%, 0) translateZ(20px) rotateY(calc(var(--tiltX) * 0.6)) rotateX(calc(var(--tiltY) * 0.6));
   cursor: grab;
   touch-action: none;
   transition: left 240ms ease, top 240ms ease, transform var(--duration);
+  transform-style: preserve-3d;
+  filter: drop-shadow(0 16px 22px rgba(16, 24, 40, 0.22));
 }
 
 .candle.dragging { cursor: grabbing; }
@@ -259,6 +349,7 @@ p {
   background: linear-gradient(180deg, #ffc2d6 0%, #ff9fc7 100%);
   transform: rotate(22deg);
   opacity: 0.9;
+  filter: brightness(1.05);
 }
 
 .stripe.s1 { left: 8px; }
@@ -343,6 +434,9 @@ p {
   position: relative;
   transition: transform var(--duration), box-shadow var(--duration);
   transform-origin: center;
+  transform-style: preserve-3d;
+  perspective: 800px;
+  background: linear-gradient(180deg, #fffefe 0%, #fff5ea 100%);
 }
 
 .collage-card img {
@@ -358,6 +452,11 @@ p {
   margin-top: 8px;
   font-weight: 700;
   font-size: 0.9rem;
+}
+
+.collage-card:hover {
+  transform: translateY(-6px) translateZ(14px) rotateX(-1deg) rotateY(1deg);
+  box-shadow: 0 16px 38px rgba(16, 24, 40, 0.2);
 }
 
 .collage-card.pop {
@@ -477,6 +576,14 @@ button.ghost {
   inset: 0;
   background: var(--wall-texture);
   opacity: 0.6;
+  pointer-events: none;
+}
+
+.wall-area::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0));
   pointer-events: none;
 }
 
